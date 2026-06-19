@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout – Boy Store</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <a href="index.html" class="logo">Boy Store</a>
+    <div class="menu">
+        <a href="index.html">Home</a>
+        <a href="tshirts.html">T-Shirts</a>
+        <a href="sneakers.html">Sneakers</a>
+        <a href="watches.html">Watches</a>
+        <a href="cart.html">Cart</a>
+        <a href="contact.html">Contact</a>
+        <a href="about.html">About</a>
+    </div>
+</nav>
+
+<!-- PAGE BANNER -->
+<div class="page-banner">
+    <h1>📦 Checkout</h1>
+    <p>Fill in your details to complete your order</p>
+</div>
+
+<!-- CHECKOUT LAYOUT -->
+<div style="max-width:900px;margin:30px auto;padding:0 20px;display:flex;gap:25px;flex-wrap:wrap;align-items:flex-start;">
+
+    <!-- Left: Checkout Form -->
+    <div style="flex:1;min-width:280px;">
+        <div class="checkout-form">
+            <h2>Delivery Information</h2>
+
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="co-name" placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="co-phone" placeholder="e.g. 0300-1234567">
+            </div>
+
+            <div class="form-group">
+                <label>Email Address (optional)</label>
+                <input type="email" id="co-email" placeholder="example@email.com">
+            </div>
+
+            <div class="form-group">
+                <label>Delivery Address *</label>
+                <textarea id="co-address" rows="3" placeholder="House No., Street, Area, City"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method *</label>
+                <select id="co-payment">
+                    <option value="">-- Select Payment --</option>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                    <option value="EasyPaisa">EasyPaisa</option>
+                    <option value="JazzCash">JazzCash</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+            </div>
+
+            <button class="btn" style="width:100%;padding:14px;font-size:16px;margin-top:10px;"
+                    onclick="placeCheckoutOrder()">
+                ✅ Confirm &amp; Place Order
+            </button>
+
+            <a href="cart.html" style="display:block;text-align:center;margin-top:12px;color:#777;font-size:14px;">
+                ← Back to Cart
+            </a>
+        </div>
+    </div>
+
+    <!-- Right: Order Mini Summary -->
+    <div class="order-summary" id="checkout-summary">
+        <h2>Your Order</h2>
+        <div id="checkout-items-list">
+            <p style="color:#aaa;text-align:center;">Loading...</p>
+        </div>
+        <hr style="margin:15px 0;border:none;border-top:2px solid #eee;">
+        <div class="summary-row total">
+            <span>Total</span>
+            <span id="checkout-total">$0.00</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 Boy Store – All Rights Reserved</p>
+    <p>MAJU University Karachi</p>
+    <p>Developers: Faizi Gujjar &amp; Dawood Ali</p>
+</footer>
+
+<!-- SUCCESS POPUP -->
+<div id="success-overlay">
+    <div class="success-box">
+        <div class="tick">✅</div>
+        <h2>Order Placed!</h2>
+        <p id="success-msg">Thank you! Your order has been placed successfully.</p>
+        <a href="index.html"><button class="btn" style="padding:12px 25px;">Continue Shopping</button></a>
+    </div>
+</div>
+
+<script src="js/cart.js"></script>
+<script>
+// Load mini summary on page open
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('php/view_cart.php')
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        var list  = document.getElementById('checkout-items-list');
+        var items = data.items;
+        list.innerHTML = '';
+
+        if (!items || items.length === 0) {
+            list.innerHTML = '<p style="color:#aaa;text-align:center;">Cart is empty.<br><a href="index.html">Shop Now</a></p>';
+            return;
+        }
+
+        var total = 0;
+        items.forEach(function(item) {
+            total += item.subtotal;
+            var row       = document.createElement('div');
+            row.className = 'summary-row';
+            row.innerHTML = '<span>' + item.name + ' x' + item.qty + '</span>' +
+                            '<span>$' + item.subtotal.toFixed(2) + '</span>';
+            list.appendChild(row);
+        });
+
+        document.getElementById('checkout-total').textContent = '$' + total.toFixed(2);
+    });
+});
+
+// Place order from checkout page
+function placeCheckoutOrder() {
+    var name    = document.getElementById('co-name').value.trim();
+    var phone   = document.getElementById('co-phone').value.trim();
+    var email   = document.getElementById('co-email').value.trim();
+    var address = document.getElementById('co-address').value.trim();
+    var payment = document.getElementById('co-payment').value;
+
+    if (!name || !phone || !address || !payment) {
+        alert('Please fill in all required fields.');
+        return;
+    }
+
+    var btn       = event.currentTarget;
+    btn.disabled  = true;
+    btn.textContent = 'Placing Order...';
+
+    fetch('php/submit_order.php', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body:    'full_name='       + encodeURIComponent(name)    +
+                 '&phone='          + encodeURIComponent(phone)   +
+                 '&email='          + encodeURIComponent(email)   +
+                 '&address='        + encodeURIComponent(address) +
+                 '&payment_method=' + encodeURIComponent(payment)
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        btn.disabled    = false;
+        btn.textContent = '✅ Confirm & Place Order';
+
+        if (data.success) {
+            document.getElementById('success-msg').textContent =
+                'Thank you, ' + data.name + '! Order #' + data.order_id +
+                ' of $' + data.total + ' via ' + data.payment + ' has been placed!';
+            document.getElementById('success-overlay').style.display = 'flex';
+        } else {
+            alert(data.message || 'Order failed. Please try again.');
+        }
+    })
+    .catch(function(err) {
+        console.error(err);
+        alert('Network error. Make sure XAMPP is running.');
+        btn.disabled    = false;
+        btn.textContent = '✅ Confirm & Place Order';
+    });
+}
+</script>
+</body>
+</html>

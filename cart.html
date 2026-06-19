@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart – Boy Store</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <a href="index.html" class="logo">Boy Store</a>
+    <div class="menu">
+        <a href="index.html">Home</a>
+        <a href="tshirts.html">T-Shirts</a>
+        <a href="sneakers.html">Sneakers</a>
+        <a href="watches.html">Watches</a>
+        <a href="cart.html" class="active">Cart</a>
+        <a href="contact.html">Contact</a>
+        <a href="about.html">About</a>
+        <button class="cart-btn" onclick="window.location='cart.html'" title="View Cart">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6z"/>
+                <line x1="3" y1="6" x2="21" y2="6" stroke="white" stroke-width="1.5" fill="none"/>
+                <path d="M16 10a4 4 0 01-8 0" stroke="white" stroke-width="1.5" fill="none"/>
+            </svg>
+            <span class="cart-count" id="cart-count">0</span>
+        </button>
+    </div>
+</nav>
+
+<!-- PAGE BANNER -->
+<div class="page-banner">
+    <h1>🛒 Your Cart</h1>
+    <p>Review your items before checkout</p>
+</div>
+
+<!-- CART PAGE LAYOUT -->
+<div class="cart-page" id="cart-page-wrapper">
+
+    <!-- Left: Cart Items -->
+    <div class="cart-items-section" id="cart-items-section">
+        <p style="text-align:center;color:#aaa;padding:40px;" id="cart-loading">Loading cart...</p>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <div class="order-summary" id="order-summary" style="display:none;">
+        <h2>Order Summary</h2>
+        <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="summary-subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+            <span>Shipping</span>
+            <span>Free</span>
+        </div>
+        <div class="summary-row total">
+            <span>Total</span>
+            <span id="summary-total">$0.00</span>
+        </div>
+        <a href="checkout.html">
+            <button class="btn" style="width:100%;padding:14px;font-size:16px;margin-top:15px;">
+                Proceed to Checkout →
+            </button>
+        </a>
+        <a href="index.html" style="display:block;text-align:center;margin-top:12px;color:#777;font-size:14px;">
+            ← Continue Shopping
+        </a>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 Boy Store – All Rights Reserved</p>
+    <p>MAJU University Karachi</p>
+    <p>Developers: Faizi Gujjar &amp; Dawood Ali</p>
+</footer>
+
+<script src="js/cart.js"></script>
+<script>
+// ---- Load cart items on page load ----
+document.addEventListener('DOMContentLoaded', function() {
+    loadCartPage();
+});
+
+function loadCartPage() {
+    fetch('php/view_cart.php')
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        var section  = document.getElementById('cart-items-section');
+        var summary  = document.getElementById('order-summary');
+        var items    = data.items;
+
+        section.innerHTML = '';
+
+        if (!items || items.length === 0) {
+            section.innerHTML =
+                '<div style="text-align:center;padding:60px;">' +
+                '<p style="font-size:50px;">🛒</p>' +
+                '<h2 style="margin:15px 0 10px;">Your cart is empty</h2>' +
+                '<p style="color:#888;margin-bottom:20px;">Add some products to get started.</p>' +
+                '<a href="index.html"><button class="btn" style="padding:12px 25px;">Shop Now</button></a>' +
+                '</div>';
+            summary.style.display = 'none';
+            updateCartBadge(0);
+            return;
+        }
+
+        var total    = 0;
+        var totalQty = 0;
+
+        // Build each cart item row
+        items.forEach(function(item) {
+            total    += item.subtotal;
+            totalQty += item.qty;
+
+            var div       = document.createElement('div');
+            div.className = 'cart-page-item';
+            div.innerHTML =
+                '<img src="' + item.image + '" alt="' + item.name + '">' +
+                '<div class="cart-page-item-info">' +
+                    '<h3>' + item.name + '</h3>' +
+                    '<p class="price">$' + item.price.toFixed(2) + ' each</p>' +
+                    '<div class="qty-controls">' +
+                        '<button onclick="pageUpdateItem(' + item.cart_id + ', \'decrease\')">−</button>' +
+                        '<span>' + item.qty + '</span>' +
+                        '<button onclick="pageUpdateItem(' + item.cart_id + ', \'increase\')">+</button>' +
+                    '</div>' +
+                '</div>' +
+                '<div style="text-align:right;">' +
+                    '<p style="font-weight:bold;color:green;font-size:16px;">$' + item.subtotal.toFixed(2) + '</p>' +
+                    '<button class="remove-item" onclick="pageUpdateItem(' + item.cart_id + ', \'remove\')" title="Remove">🗑</button>' +
+                '</div>';
+            section.appendChild(div);
+        });
+
+        // Update summary panel
+        document.getElementById('summary-subtotal').textContent = '$' + total.toFixed(2);
+        document.getElementById('summary-total').textContent    = '$' + total.toFixed(2);
+        summary.style.display = 'block';
+
+        updateCartBadge(totalQty);
+    })
+    .catch(function(err) {
+        console.error(err);
+        document.getElementById('cart-items-section').innerHTML =
+            '<p style="text-align:center;color:red;padding:40px;">Error loading cart. Is XAMPP running?</p>';
+    });
+}
+
+// Reload cart page after update
+function pageUpdateItem(cart_id, action) {
+    fetch('php/update_cart.php', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body:    'cart_id=' + cart_id + '&action=' + action
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        if (data.success) loadCartPage();
+    });
+}
+</script>
+</body>
+</html>

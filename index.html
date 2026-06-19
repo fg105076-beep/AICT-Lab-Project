@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boy Store – Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ======= NAVBAR ======= -->
+<nav>
+    <a href="index.html" class="logo">Boy Store</a>
+    <div class="menu">
+        <a href="index.html"       class="active">Home</a>
+        <a href="tshirts.html">T-Shirts</a>
+        <a href="sneakers.html">Sneakers</a>
+        <a href="watches.html">Watches</a>
+        <a href="cart.html">Cart</a>
+        <a href="contact.html">Contact</a>
+        <a href="about.html">About</a>
+        <!-- Cart Icon -->
+        <button class="cart-btn" onclick="openCart()" title="View Cart">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6z"/>
+                <line x1="3" y1="6" x2="21" y2="6" stroke="white" stroke-width="1.5" fill="none"/>
+                <path d="M16 10a4 4 0 01-8 0" stroke="white" stroke-width="1.5" fill="none"/>
+            </svg>
+            <span class="cart-count" id="cart-count">0</span>
+        </button>
+    </div>
+</nav>
+
+<!-- ======= SEARCH BAR ======= -->
+<div class="search-box">
+    <input type="text" id="search-input"
+           placeholder="Search products (T-Shirt, Sneakers, Watch…)"
+           oninput="searchProducts()">
+</div>
+<p id="search-info"></p>
+
+<!-- ======= HERO BANNER ======= -->
+<div class="hero" id="hero-section">
+    <div class="hero-text">
+        <h1>🛍️ Boy Store</h1>
+        <p>Premium fashion for the modern man</p>
+        <a href="tshirts.html">Shop Now</a>
+    </div>
+</div>
+
+<!-- ======= COLLECTIONS ======= -->
+<h2 class="section-title" id="collections-title">Shop by Category</h2>
+
+<div class="collections" id="collections-section">
+
+    <a href="tshirts.html" class="collection-box" data-name="t-shirts t-shirt tshirt shirts">
+        <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500" alt="T-Shirts">
+        <h3>T-Shirts</h3>
+    </a>
+
+    <a href="sneakers.html" class="collection-box" data-name="sneakers shoes footwear">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500" alt="Sneakers">
+        <h3>Sneakers</h3>
+    </a>
+
+    <a href="watches.html" class="collection-box" data-name="watches watch timepiece">
+        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" alt="Watches">
+        <h3>Watches</h3>
+    </a>
+
+</div>
+
+<!-- ======= FEATURED PRODUCTS ======= -->
+<h2 class="section-title" id="products-title">Featured Products</h2>
+
+<div class="products-grid" id="products-section">
+
+    <!-- T-Shirts -->
+    <div class="product-card" data-id="1" data-name="black t-shirt tshirt">
+        <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500" alt="Black T-Shirt">
+        <h3>Black T-Shirt</h3>
+        <p class="price">$15.00</p>
+        <button class="btn" onclick="addToCart(this)">Add to Cart</button>
+    </div>
+
+    <div class="product-card" data-id="3" data-name="oversized t-shirt">
+        <img src="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=500" alt="Oversized T-Shirt">
+        <h3>Oversized T-Shirt</h3>
+        <p class="price">$22.00</p>
+        <button class="btn" onclick="addToCart(this)">Add to Cart</button>
+    </div>
+
+    <div class="product-card" data-id="5" data-name="polo shirt">
+        <img src="https://images.unsplash.com/photo-1598032895397-b9472444bf93?w=500" alt="Polo Shirt">
+        <h3>Polo Shirt</h3>
+        <p class="price">$30.00</p>
+        <button class="btn" onclick="addToCart(this)">Add to Cart</button>
+    </div>
+
+    <!-- Sneakers -->
+    <div class="product-card" data-id="9" data-name="red sneakers shoes">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500" alt="Red Sneakers">
+        <h3>Red Sneakers</h3>
+        <p class="price">$40.00</p>
+        <button class="btn" onclick="addToCart(this)">Add to Cart</button>
+    </div>
+
+    <div class="product-card" data-id="11" data-name="black sneakers shoes">
+        <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=500" alt="Black Sneakers">
+        <h3>Black Sneakers</h3>
+        <p class="price">$55.00</p>
+        <button class="btn" onclick="addToCart(this)">Add to Cart</button>
+    </div>
+
+    <!-- Watches -->
+    <div class="product-card" data-id="13" data-name="black watch watches">
+        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" alt="Black Watch">
+        <h3>Black Watch</h3>
+        <p class="price">$70.00</p>
+        <button class="btn" onclick="addToCart(this)">Add to Cart</button>
+    </div>
+
+    <div class="product-card" data-id="14" data-name="luxury watch watches">
+        <img src="https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=500" alt="Luxury Watch">
+        <h3>Luxury Watch</h3>
+        <p class="price">$95.00</p>
+        <button class="btn" onclick="addToCart(this)">Add to Cart</button>
+    </div>
+
+    <!-- No results message -->
+    <p class="no-results" id="no-results">No products found for your search.</p>
+
+</div>
+
+<!-- ======= FOOTER ======= -->
+<footer>
+    <p>© 2026 Boy Store – All Rights Reserved</p>
+    <p>MAJU University Karachi</p>
+    <p>Developers: Faizi Gujjar &amp; Dawood Ali</p>
+</footer>
+
+<!-- ======= CART SIDEBAR ======= -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+
+<div id="cart-sidebar">
+    <div class="cart-header">
+        <h2>🛒 Your Cart</h2>
+        <button class="close-cart" onclick="closeCart()">✕</button>
+    </div>
+    <div id="cart-items">
+        <p class="empty-cart-msg">Your cart is empty.</p>
+    </div>
+    <div class="cart-footer" id="cart-footer" style="display:none;">
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="cart-total-price">$0.00</span>
+        </div>
+        <button class="btn" style="width:100%;padding:14px;font-size:16px;" onclick="openOrderModal()">Place Order</button>
+    </div>
+</div>
+
+<!-- ======= ORDER MODAL ======= -->
+<div id="order-overlay">
+    <div id="order-modal">
+        <h2>📦 Place Your Order</h2>
+
+        <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="order-name" placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" id="order-phone" placeholder="e.g. 0300-1234567">
+        </div>
+        <div class="form-group">
+            <label>Email (optional)</label>
+            <input type="email" id="order-email" placeholder="example@email.com">
+        </div>
+        <div class="form-group">
+            <label>Delivery Address *</label>
+            <textarea id="order-address" placeholder="Street, City, Province"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Payment Method *</label>
+            <select id="order-payment">
+                <option value="">-- Select Payment --</option>
+                <option value="Cash on Delivery">Cash on Delivery</option>
+                <option value="EasyPaisa">EasyPaisa</option>
+                <option value="JazzCash">JazzCash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+        </div>
+
+        <div class="modal-footer">
+            <button class="cancel-btn" onclick="closeOrderModal()">Cancel</button>
+            <button class="confirm-btn" onclick="confirmOrder()">Confirm Order</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======= SUCCESS POPUP ======= -->
+<div id="success-overlay">
+    <div class="success-box">
+        <div class="tick">✅</div>
+        <h2>Order Placed!</h2>
+        <p id="success-msg">Thank you! Your order has been placed successfully.</p>
+        <button class="btn" onclick="closeSuccess()">Continue Shopping</button>
+    </div>
+</div>
+
+<script src="js/cart.js"></script>
+</body>
+</html>
